@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}ผู้ใช้{% endblock %}{% block content %}
+<h2 class="mb-3">จัดการผู้ใช้</h2><div class="card card-body mb-3"><form method="post" class="row g-2">
+<div class="col-md-3"><input class="form-control" name="full_name" placeholder="ชื่อ-นามสกุล" required></div><div class="col-md-2"><input class="form-control" name="username" placeholder="ชื่อผู้ใช้" required></div>
+<div class="col-md-3"><input class="form-control" type="password" name="password" placeholder="รหัสผ่านอย่างน้อย 8 ตัว" minlength="8" required></div>
+<div class="col-md-2"><select class="form-select" name="role"><option value="staff">เจ้าหน้าที่</option><option value="admin">ผู้ดูแลระบบ</option></select></div><div class="col-md-2"><button class="btn btn-dark w-100">เพิ่มผู้ใช้</button></div></form></div>
+<div class="card"><table class="table mb-0"><thead><tr><th>ชื่อ</th><th>Username</th><th>สิทธิ์</th><th>วันที่สร้าง</th></tr></thead><tbody>{% for u in users %}<tr><td>{{ u.full_name }}</td><td>{{ u.username }}</td><td>{{ u.role }}</td><td>{{ u.created_at }}</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

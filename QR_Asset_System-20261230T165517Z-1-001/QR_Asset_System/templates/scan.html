@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}ข้อมูลอุปกรณ์{% endblock %}{% block content %}
+<div class="card card-body mx-auto" style="max-width:650px"><div class="d-flex justify-content-between"><h3>ข้อมูลอุปกรณ์</h3><span class="badge text-bg-secondary">{{ device.status }}</span></div>
+<h4 class="mt-3">{{ device.name }}</h4><p class="text-muted">{{ device.asset_code }}</p><div class="row g-3">
+{% for label,value in [('ประเภท',device.category_name),('ยี่ห้อ',device.brand),('รุ่น',device.model),('Serial Number',device.serial_number),('สถานที่',device.location),('ผู้รับผิดชอบ',device.responsible_person)] %}
+<div class="col-6"><div class="small text-muted">{{ label }}</div>{{ value or '-' }}</div>{% endfor %}</div>
+<p class="small text-muted mt-4 mb-0">ข้อมูลนี้แสดงจาก QR Code ของครุภัณฑ์</p></div>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}ภาพรวม{% endblock %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4"><div><h2>ภาพรวมระบบ</h2><p class="text-muted mb-0">สรุปข้อมูลครุภัณฑ์ทั้งหมด</p></div><a class="btn btn-dark" href="{{ url_for('add_device') }}">+ เพิ่มอุปกรณ์</a></div>
+<div class="row g-3 mb-4">{% for label,key in [('อุปกรณ์ทั้งหมด','total'),('พร้อมใช้งาน','available'),('กำลังถูกยืม','borrowed'),('กำลังซ่อม','repair')] %}
+<div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">{{ label }}</div><div class="display-6 fw-semibold">{{ stats[key] }}</div></div></div></div>{% endfor %}</div>
+<div class="card"><div class="card-body"><h5>อุปกรณ์ที่เพิ่มล่าสุด</h5><div class="table-responsive"><table class="table align-middle"><thead><tr><th>รหัส</th><th>ชื่ออุปกรณ์</th><th>สถานที่</th><th>สถานะ</th></tr></thead><tbody>
+{% for d in recent %}<tr><td>{{ d.asset_code }}</td><td><a href="{{ url_for('devices') }}">{{ d.name }}</a></td><td>{{ d.location or '-' }}</td><td>{{ d.status }}</td></tr>{% else %}<tr><td colspan="4" class="text-center text-muted">ยังไม่มีข้อมูล</td></tr>{% endfor %}
+</tbody></table></div></div></div>{% endblock %}
