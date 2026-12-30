@@ -407,6 +407,7 @@ def report_pdf():
 
 
 # ---------------------------------------------------------------- จัดการผู้ใช้ (Admin)
+# ---------------------------------------------------------------- จัดการผู้ใช้ (Admin)
 @app.route("/users", methods=["GET", "POST"])
 @login_required
 @admin_required
@@ -414,18 +415,20 @@ def users():
     if request.method == "POST":
         f = request.form
         role = f.get("role") if f.get("role") in ("admin", "staff") else "staff"
-        if len(f.get("password", "")) < 8:
-            flash("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร", "danger")
+        username = f.get("username", "").strip()
+        full_name = f.get("full_name", "").strip()
+        password = f.get("password", "")
+        if not username or not full_name or len(password) < 8:
+            flash("กรอกข้อมูลให้ครบ และรหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร", "danger")
         else:
             try:
                 execute("INSERT INTO users(username,password_hash,full_name,role) VALUES (%s,%s,%s,%s)",
-                        (f.get("username"), generate_password_hash(f["password"]), f.get("full_name"), role))
+                        (username, generate_password_hash(password), full_name, role))
                 flash("เพิ่มผู้ใช้แล้ว", "success")
             except Exception:
                 flash("เพิ่มไม่ได้: ชื่อผู้ใช้อาจซ้ำ", "danger")
     return render_template("users.html",
                            users=query("SELECT id,username,full_name,role,created_at FROM users ORDER BY id"))
-
 
 # ---------------------------------------------------------------- หน้า error
 @app.errorhandler(403)
