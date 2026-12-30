@@ -1,7 +1,121 @@
-{% extends "base.html" %}{% block title %}ภาพรวม{% endblock %}{% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4"><div><h2>ภาพรวมระบบ</h2><p class="text-muted mb-0">สรุปข้อมูลครุภัณฑ์ทั้งหมด</p></div><a class="btn btn-dark" href="{{ url_for('add_device') }}">+ เพิ่มอุปกรณ์</a></div>
-<div class="row g-3 mb-4">{% for label,key in [('อุปกรณ์ทั้งหมด','total'),('พร้อมใช้งาน','available'),('กำลังถูกยืม','borrowed'),('กำลังซ่อม','repair')] %}
-<div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">{{ label }}</div><div class="display-6 fw-semibold">{{ stats[key] }}</div></div></div></div>{% endfor %}</div>
-<div class="card"><div class="card-body"><h5>อุปกรณ์ที่เพิ่มล่าสุด</h5><div class="table-responsive"><table class="table align-middle"><thead><tr><th>รหัส</th><th>ชื่ออุปกรณ์</th><th>สถานที่</th><th>สถานะ</th></tr></thead><tbody>
-{% for d in recent %}<tr><td>{{ d.asset_code }}</td><td><a href="{{ url_for('devices') }}">{{ d.name }}</a></td><td>{{ d.location or '-' }}</td><td>{{ d.status }}</td></tr>{% else %}<tr><td colspan="4" class="text-center text-muted">ยังไม่มีข้อมูล</td></tr>{% endfor %}
-</tbody></table></div></div></div>{% endblock %}
+{% extends "base.html" %}
+{% block title %}ภาพรวมระบบ - QR Asset Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold mb-1" style="color:#0f172a;">ภาพรวมระบบ</h3>
+    <p class="text-muted mb-0" style="font-size:0.95rem;">สรุปสถานะครุภัณฑ์และอุปกรณ์ทั้งหมดในระบบ</p>
+  </div>
+  <a href="{{ url_for('add_device') }}" class="btn btn-primary btn-modern">
+    <i class="bi bi-plus-lg me-1"></i> เพิ่มอุปกรณ์
+  </a>
+</div>
+
+<!-- การ์ดสรุปตัวเลข 4 ใบ -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card card-modern stat-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small mb-1">อุปกรณ์ทั้งหมด</div>
+          <div class="fs-2 fw-bold text-dark">{{ stats.total }}</div>
+        </div>
+        <div class="rounded-4 d-flex align-items-center justify-content-center"
+             style="width:48px;height:48px;background:#eff6ff;color:#2563eb;font-size:1.3rem;">
+          <i class="bi bi-box-seam"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card card-modern stat-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small mb-1">พร้อมใช้งาน</div>
+          <div class="fs-2 fw-bold text-success">{{ stats.available }}</div>
+        </div>
+        <div class="rounded-4 d-flex align-items-center justify-content-center"
+             style="width:48px;height:48px;background:#f0fdf4;color:#16a34a;font-size:1.3rem;">
+          <i class="bi bi-check-circle"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card card-modern stat-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small mb-1">กำลังถูกยืม</div>
+          <div class="fs-2 fw-bold text-warning">{{ stats.borrowed }}</div>
+        </div>
+        <div class="rounded-4 d-flex align-items-center justify-content-center"
+             style="width:48px;height:48px;background:#fffbeb;color:#d97706;font-size:1.3rem;">
+          <i class="bi bi-arrow-left-right"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="card card-modern stat-card p-3 h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="text-muted small mb-1">กำลังซ่อม</div>
+          <div class="fs-2 fw-bold text-danger">{{ stats.repair }}</div>
+        </div>
+        <div class="rounded-4 d-flex align-items-center justify-content-center"
+             style="width:48px;height:48px;background:#fef2f2;color:#dc2626;font-size:1.3rem;">
+          <i class="bi bi-wrench-adjustable"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ตารางอุปกรณ์ที่เพิ่มล่าสุด -->
+<div class="card card-modern overflow-hidden">
+  <div class="p-3 px-4 border-bottom d-flex justify-content-between align-items-center bg-white">
+    <h6 class="fw-semibold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>อุปกรณ์ที่เพิ่มล่าสุด</h6>
+    <a href="{{ url_for('devices') }}" class="text-decoration-none small fw-medium">ดูทั้งหมด <i class="bi bi-chevron-right"></i></a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-modern mb-0">
+      <thead>
+        <tr>
+          <th>รหัสครุภัณฑ์</th>
+          <th>ชื่ออุปกรณ์</th>
+          <th>สถานที่</th>
+          <th>สถานะ</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in recent %}
+        <tr>
+          <td class="fw-medium text-secondary">{{ d.asset_code }}</td>
+          <td class="fw-semibold text-dark">{{ d.name }}</td>
+          <td><i class="bi bi-geo-alt text-muted me-1"></i>{{ d.location or '-' }}</td>
+          <td>
+            {% if d.status == 'available' %}
+              <span class="badge-status status-available"><i class="bi bi-dot fs-5 lh-1"></i>พร้อมใช้งาน</span>
+            {% elif d.status == 'borrowed' %}
+              <span class="badge-status status-borrowed"><i class="bi bi-dot fs-5 lh-1"></i>กำลังถูกยืม</span>
+            {% elif d.status == 'repair' %}
+              <span class="badge-status status-repair"><i class="bi bi-dot fs-5 lh-1"></i>กำลังซ่อม</span>
+            {% else %}
+              <span class="badge-status status-retired"><i class="bi bi-dot fs-5 lh-1"></i>เลิกใช้งาน</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="4" class="text-center text-muted py-4">ยังไม่มีข้อมูลอุปกรณ์ในระบบ</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
