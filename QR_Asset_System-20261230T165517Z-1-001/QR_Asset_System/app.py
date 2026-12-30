@@ -126,6 +126,27 @@ def login():
     return render_template("login.html")
 
 
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    """สมัครสมาชิกสำหรับเจ้าหน้าที่ (สิทธิ์ staff เท่านั้น)"""
+    if request.method == "POST":
+        f = request.form
+        username = f.get("username", "").strip()
+        full_name = f.get("full_name", "").strip()
+        password = f.get("password", "")
+        if not username or not full_name or len(password) < 8:
+            flash("กรอกข้อมูลให้ครบ และรหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร", "danger")
+        else:
+            try:
+                execute("INSERT INTO users(username,password_hash,full_name,role) VALUES (%s,%s,%s,'staff')",
+                        (username, generate_password_hash(password), full_name))
+                flash("สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ", "success")
+                return redirect(url_for("login"))
+            except Exception:
+                flash("สมัครไม่สำเร็จ: ชื่อผู้ใช้นี้มีคนใช้แล้ว", "danger")
+    return render_template("register.html")
+
+
 @app.route("/logout")
 def logout():
     session.clear()
@@ -407,7 +428,6 @@ def report_pdf():
 
 
 # ---------------------------------------------------------------- จัดการผู้ใช้ (Admin)
-# ---------------------------------------------------------------- จัดการผู้ใช้ (Admin)
 @app.route("/users", methods=["GET", "POST"])
 @login_required
 @admin_required
@@ -430,6 +450,7 @@ def users():
     return render_template("users.html",
                            users=query("SELECT id,username,full_name,role,created_at FROM users ORDER BY id"))
 
+
 # ---------------------------------------------------------------- หน้า error
 @app.errorhandler(403)
 def forbidden(e):
@@ -442,4 +463,4 @@ def not_found(e):
 
 
 if __name__ == "__main__":
-   app.run(host="0.0.0.0", port=5000, debug=False)
+    app.run(host="0.0.0.0", port=5000, debug=False)
